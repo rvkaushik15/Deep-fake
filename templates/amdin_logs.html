@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediction Logs | Admin</title>
+    <style>
+        body { font-family: Arial; margin: 30px; background: #f5f5f5; }
+        h1 { color: #2c3e50; }
+        table {
+            width: 100%; border-collapse: collapse; background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-top: 20px;
+        }
+        th, td {
+            padding: 10px; border-bottom: 1px solid #ccc;
+            text-align: left;
+        }
+        th { background: #ecf0f1; }
+        tr:hover { background: #f9f9f9; }
+    </style>
+</head>
+<body>
+    <h1>All Prediction Logs</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>User Email</th>
+                <th>Video Result</th>
+                <th>Audio Result</th>
+                <th>Frame Hash</th>
+                <th>Audio Hash</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.user_email }}</td>
+                <td>{{ log.video_prediction }}</td>
+                <td>{{ log.audio_prediction }}</td>
+                <td>{{ log.frame_hash[:12] }}...</td>
+                <td>{{ log.audio_hash[:12] }}...</td>
+                <td>{{ log.timestamp }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

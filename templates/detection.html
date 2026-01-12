@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepFake Detection | FakeDeep Detection</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: 
+                linear-gradient(rgba(227, 238, 255, 0.26), rgba(177, 193, 220, 0.282)),
+                url('static/image/image.jpg') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Cyber-style overlay pattern */
+        body::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px),
+                linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Navigation buttons container */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+        }
+
+        /* Back button */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-back:hover {
+            background: rgba(52, 152, 219, 0.2);
+        }
+
+        /* Logout button */
+        .btn-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-logout:hover {
+            background: rgba(231, 76, 60, 0.2);
+        }
+
+        /* Main content container */
+        .main-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            margin: 0 0 20px 0;
+        }
+
+        /* Header styling */
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #3498db, #9b59b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .page-header p {
+            color: #555;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Upload form styling */
+        .upload-form {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .file-input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 40px 20px;
+            border: 2px dashed #3498db;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-label:hover {
+            background: rgba(52, 152, 219, 0.1);
+            border-color: #9b59b6;
+        }
+
+        .file-input-label i {
+            font-size: 48px;
+            color: #3498db;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .file-input-label span {
+            font-weight: 600;
+            color: #3498db;
+        }
+
+        .file-input-label small {
+            display: block;
+            margin-top: 10px;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        #file-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #3498db 0%, #9b59b6 100%);
+            color: white;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        /* Results section */
+        .results-section {
+            display: none; /* Initially hidden */
+            margin-top: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .frame-preview {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .frame-preview h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .frame-preview img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .result-box {
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .real {
+            background: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+            border-left: 4px solid #27ae60;
+        }
+
+        .fake {
+            background: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+            border-left: 4px solid #c0392b;
+        }
+
+        /* Loading state */
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto;
+            border: 4px solid rgba(52, 152, 219, 0.2);
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .main-container {
+                padding: 20px 15px;
+            }
+            
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+</head>
+<body>
+    <div class="nav-buttons">
+        <a href="{{ url_for('index') }}" class="btn-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Back
+        </a>
+        
+        <a href="{{ url_for('logout') }}" class="btn-logout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            Logout
+        </a>
+
+
+
+    </div>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1>DeepFake Detection</h1>
+            <p>Upload a video to analyze its authenticity using our advanced AI detection system</p>
+        </div>
+
+        <form class="upload-form" method="POST" enctype="multipart/form-data" id="detection-form">
+            <div class="file-input-container">
+                <label class="file-input-label" for="file-input">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Choose a video file or drag it here</span>
+                    <small>Supported formats: MP4, MOV, AVI (Max 100MB)</small>
+                </label>
+                <input type="file" id="file-input" name="video" accept="video/*" required>
+            </div>
+            
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-search"></i> Analyze Video
+            </button>
+        </form>
+
+        <div class="loading" id="loading-indicator">
+            <div class="spinner"></div>
+            <p>Analyzing video content...</p>
+        </div>
+
+        {% if result %}
+        <div class="results-section" id="results-section" style="display: block;">
+            <div class="frame-preview">
+                <h2>Analyzed Frame</h2>
+                <img src="{{ url_for('static', filename='uploads/' + frame) }}" alt="Frame from video">
+            </div>
+
+            <div class="result-box {% if 'Real' in result %}real{% else %}fake{% endif %}">
+                <i class="fas {% if 'Real' in result %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %}"></i>
+                {{ result }}
+            </div>
+
+            <div class="verify-button">
+             <a href="{{ url_for('verify') }}">
+                    <button class="submit-btn" style="background-color: #2ecc71; margin-top: 20px;">
+                        <i class="fas fa-shield-alt"></i> Verify Log Integrity
+                    </button>
+                </a> 
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Show loading indicator when form is submitted
+        document.getElementById('detection-form').addEventListener('submit', function() {
+            document.getElementById('loading-indicator').style.display = 'block';
+        });
+
+        // Drag and drop functionality
+        const fileInput = document.getElementById('file-input');
+        const fileLabel = document.querySelector('.file-input-label');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            fileLabel.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            fileLabel.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            fileLabel.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight() {
+            fileLabel.style.backgroundColor = 'rgba(52, 152, 219, 0.1)';
+            fileLabel.style.borderColor = '#9b59b6';
+        }
+
+        function unhighlight() {
+            fileLabel.style.backgroundColor = '';
+            fileLabel.style.borderColor = '#3498db';
+        }
+
+        fileLabel.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+
+            if (files.length > 0) {
+                const fileName = files[0].name;
+                document.querySelector('.file-input-label span').textContent = fileName;
+                document.querySelector('.file-input-label small').textContent =
+                    (files[0].size / (1024 * 1024)).toFixed(2) + 'MB';
+            }
+        }
+    </script>
+</body>
+</html>

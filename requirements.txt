@@ -1,0 +1,13 @@
+Flask
+mysql-connector-python
+tensorflow
+numpy
+opencv-python
+moviepy==1.0.3
+scipy
+matplotlib
+Pillow
+pycryptodome
+scikit-image
+scikit-learn
+imutils
